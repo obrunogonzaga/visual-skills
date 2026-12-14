@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+.wrap{display:flex;flex-direction:column;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{font-size:12px;color:var(--muted-foreground)}
+.kpi.warn b{color:var(--warning)} .kpi.bad b{color:var(--destructive)} .kpi.ok b{color:var(--success)}
+h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-foreground)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:110px 1fr 24px;align-items:center;gap:8px;font-size:13px}
+.track{height:14px;background:var(--secondary);border-radius:4px;overflow:hidden}
+.fill{height:100%;border-radius:4px}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);font-size:13px}
+.item .t{color:var(--muted-foreground);font-family:var(--font-mono);font-size:12px}
+.item .s{font-weight:600}
+.item .d{color:var(--muted-foreground);font-size:12px;margin-top:2px}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;margin-right:6px;font-weight:600}
+.sec{background:var(--destructive-surface);color:var(--destructive)}
+.fin{background:var(--warning-surface);color:var(--warning)}
+.dev{background:var(--accent-surface);color:var(--accent-foreground)}
+.people{background:var(--accent-surface);color:var(--success)}
+.edu{background:var(--info-surface,var(--secondary));color:var(--info)}
+.promo{background:var(--secondary);color:var(--muted-foreground)}
+</style></head><body><div class="wrap" id="root"></div>
+<script>
+/* DATA */
+const DATA = {
+  period: "12/dez",
+  kpis: [["11","na caixa de entrada",""],["11","não lidos (100%)","warn"],["6","alertas de segurança","bad"],["0","de pessoas reais",""]],
+  categories: [["Segurança",6,"sec"],["Promoções",3,"promo"],["Financeiro",1,"fin"],["Dev / produto",1,"dev"]],
+  items: [
+    ["23:48","sec","Serviço X: login de dispositivo novo","Tentativa de login de aparelho novo."],
+    ["16:13","fin","Banco Y: fatura disponível","Vence em 5 dias."]
+  ]
+};
+/* /DATA */
+const TAG_LABEL = {sec:"Segurança",fin:"Financeiro",dev:"Dev",people:"Pessoas",edu:"Cursos",promo:"Promo"};
+const CAT_COLOR = {sec:"--chart-1",promo:"--chart-2",fin:"--chart-3",dev:"--chart-4",people:"--chart-5",edu:"--chart-6"};
+function el(tag, cls, text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function renderKpis(root){
+  const box=el("div","kpis");
+  DATA.kpis.forEach(([v,l,tone])=>{const k=el("div","kpi "+(tone||""));k.append(el("b",null,v),el("span",null,l));box.append(k);});
+  root.append(box);
+}
+function renderCategories(root){
+  const sec=el("div");sec.append(el("h3",null,"Por categoria"));
+  const bars=el("div","bars"),max=Math.max(...DATA.categories.map(c=>c[1]),1);
+  DATA.categories.forEach(([name,n,key])=>{
+    const row=el("div","bar"),track=el("div","track"),fill=el("div","fill");
+    fill.style.width=(n/max*100)+"%";fill.style.background=`var(${CAT_COLOR[key]||"--chart-6"})`;
+    track.append(fill);row.append(el("span",null,name),track,el("span",null,String(n)));bars.append(row);
+  });
+  sec.append(bars);root.append(sec);
+}
+function renderTimeline(root){
+  const sec=el("div");sec.append(el("h3",null,`Linha do tempo (${DATA.period}, horário de Brasília)`));
+  const list=el("div","list");
+  DATA.items.forEach(([time,key,subject,desc])=>{
+    const item=el("div","item"),body=el("div");
+    body.append(el("span","tag "+key,TAG_LABEL[key]||key),el("span","s",subject));
+    if(desc)body.append(el("div","d",desc));
+    item.append(el("span","t",time),body);list.append(item);
+  });
+  sec.append(list);root.append(sec);
+}
+const root=document.getElementById("root");
+renderKpis(root);renderCategories(root);renderTimeline(root);
+</script></body></html>

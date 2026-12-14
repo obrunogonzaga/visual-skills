@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:var(--font-sans);color:var(--foreground)}
+h2{font-size:15px;margin:22px 0 10px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.kpi b{font-size:24px;display:block;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted-foreground)}
+.ph{display:grid;grid-template-columns:minmax(140px,230px) 1fr 52px;gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.ph.closed{color:var(--muted-foreground)}
+.ph small{color:var(--muted-foreground);text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:var(--secondary);border-radius:6px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.done{background:var(--success)}.open{background:var(--chart-1)}.blk{background:var(--warning)}.later{background:var(--chart-1);opacity:.4}
+.leg{font-size:11px;color:var(--muted-foreground);display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.col{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;border-top:3px solid var(--muted-foreground)}
+.col.now{border-top-color:var(--chart-1)}.col.next{border-top-color:var(--chart-2)}.col.blocked{border-top-color:var(--warning)}.col.later{border-top-color:var(--muted-foreground)}
+.col h3{font-size:12px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between}
+.col h3 em{font-style:normal;color:var(--muted-foreground)}
+.it{font-size:12px;padding:7px 8px;border-radius:6px;background:var(--background);border:1px solid var(--border);margin-bottom:6px;line-height:1.35}
+.it b{font-family:var(--font-mono);font-size:11px;color:var(--muted-foreground);margin-right:4px}
+.tag{font-size:10px;padding:1px 5px;border-radius:4px;margin-left:4px;white-space:nowrap;background:var(--secondary);color:var(--secondary-foreground)}
+.tag.bug,.tag.alert{background:var(--destructive-surface);color:var(--destructive)}
+.tag.phase{background:var(--accent-surface);color:var(--accent-foreground)}
+ol{margin:0;padding-left:20px;font-size:13px;line-height:1.7}
+ol b{font-family:var(--font-mono);font-size:12px}
+ol span{color:var(--muted-foreground)}
+.note{font-size:12px;color:var(--muted-foreground);margin-top:8px}
+</style></head><body>
+<div id="app"></div>
+<script>
+/* DATA */
+const DATA = {
+  kpis: [["27","issues abertas"],["11","prontas p/ fazer"],["10","bloqueadas"],["0","PRs abertos"]],
+  phases: [
+    {name:"Fases 1 → 3.3 (9 fases)", closed:true, done:79, total:79},
+    {name:"3.4 Segurança MVP", done:2, open:7, blocked:0, later:0, total:9}
+  ],
+  legend: {blocked:"bloqueada (externo)", later:"futuro / v2"},
+  columns: [
+    {kind:"now", title:"Fazer agora", items:[{n:"#174", t:"exemplo de issue", tag:"bug", tagKind:"bug"}]},
+    {kind:"next", title:"Depois", items:[]},
+    {kind:"blocked", title:"Bloqueado", items:[]},
+    {kind:"later", title:"v2 / controle", items:[]}
+  ],
+  order: [{ref:"#174", text:"exemplo", why:"motivo curto"}],
+  note: "Observação final opcional."
+};
+/* /DATA */
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const app = document.getElementById("app");
+
+function renderKpis() {
+  const box = el("div", "kpis");
+  DATA.kpis.forEach(([v, l]) => { const k = el("div", "kpi"); k.append(el("b", null, v), el("span", null, l)); box.append(k); });
+  app.append(box);
+}
+
+function segment(cls, value, total) {
+  const i = el("i", cls); i.style.width = (100 * value / total) + "%"; return i;
+}
+
+function renderPhases() {
+  if (!DATA.phases.length) return;
+  app.append(el("h2", null, "Fases (milestones)"));
+  DATA.phases.forEach(p => {
+    const row = el("div", "ph" + (p.closed ? " closed" : ""));
+    const bar = el("div", "bar");
+    bar.append(segment("done", p.done || 0, p.total));
+    if (!p.closed) ["open", "blocked", "later"].forEach(k => p[k] && bar.append(segment(k === "blocked" ? "blk" : k, p[k], p.total)));
+    row.append(el("span", null, p.name), bar, el("small", null, `${p.done}/${p.total}`));
+    app.append(row);
+  });
+  const leg = el("div", "leg");
+  [["done","fechada"],["open","aberta"],["blk",DATA.legend.blocked],["later",DATA.legend.later]].forEach(([c, t]) => {
+    const s = el("span"); s.append(el("i", c), document.createTextNode(t)); leg.append(s);
+  });
+  app.append(leg);
+}
+
+function renderItem(it) {
+  const d = el("div", "it");
+  d.append(el("b", null, it.n), document.createTextNode(it.t));
+  if (it.tag) d.append(el("span", "tag " + (it.tagKind || ""), it.tag));
+  return d;
+}
+
+function renderBoard() {
+  app.append(el("h2", null, "Quadro"));
+  const board = el("div", "board");
+  DATA.columns.filter(c => c.items.length).forEach(c => {
+    const col = el("div", "col " + c.kind);
+    const h = el("h3", null, c.title); h.append(el("em", null, String(c.items.length)));
+    col.append(h);
+    c.items.forEach(it => col.append(renderItem(it)));
+    board.append(col);
+  });
+  app.append(board);
+}
+
+function renderOrder() {
+  if (!DATA.order.length) return;
+  app.append(el("h2", null, "Ordem sugerida"));
+  const ol = el("ol");
+  DATA.order.forEach(o => {
+    const li = el("li"); li.append(el("b", null, o.ref), document.createTextNode(" " + o.text));
+    if (o.why) li.append(el("span", null, " — " + o.why));
+    ol.append(li);
+  });
+  app.append(ol);
+  if (DATA.note) app.append(el("div", "note", DATA.note));
+}
+
+renderKpis(); renderPhases(); renderBoard(); renderOrder();
+</script>
+</body></html>

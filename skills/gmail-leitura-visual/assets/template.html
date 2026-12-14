@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+.wrap{display:flex;flex-direction:column;gap:18px}
+.head .k{font-size:12px;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.05em}
+.head h2{margin:4px 0 2px;font-size:20px}
+.head p{margin:0;color:var(--muted-foreground);font-size:13px}
+h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted-foreground);display:flex;align-items:center;gap:8px}
+h3 .dot{width:8px;height:8px;border-radius:50%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;font-size:13px;line-height:1.45}
+.card b{display:block;font-size:14px;margin-bottom:4px}
+.card .op{margin-top:6px;padding-left:8px;border-left:2px solid var(--border);color:var(--muted-foreground);font-size:12px;font-style:italic}
+.card.wide{grid-column:1/-1}
+.card ul{margin:0;padding-left:18px} .card li{margin:3px 0}
+.mk{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:8px;font-size:13px}
+.axis{position:relative;height:14px;background:var(--secondary);border-radius:4px}
+.axis .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border)}
+.axis .b{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.neg{background:var(--destructive)} .pos{background:var(--success)}
+.v{text-align:right;font-family:var(--font-mono);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--secondary);color:var(--secondary-foreground)}
+.note{font-size:12px;color:var(--muted-foreground);margin:10px 0 0}
+</style></head><body><div class="wrap" id="root"></div>
+<script>
+/* DATA */
+const DATA = {
+  kicker: "Newsletter Exemplo · 14/dez/2026 · cobre 07–13/dez",
+  title: "Manchete principal da edição",
+  subtitle: "Resumo por seção. Os trechos em itálico são a opinião do autor, não fatos.",
+  sections: [
+    {title: "Tech", type: "cards", items: [
+      {t: "Notícia principal da seção", b: "Fatos e números copiados do e-mail.", op: "Opinião do autor, atribuída.", wide: true},
+      {t: "Outra notícia", b: "Uma a três frases só com fatos."}
+    ]},
+    {title: "Radar dev", type: "list", items: ["Item curto de radar 1.", "Item curto de radar 2."]},
+    {title: "Open source", type: "chips", items: ["repo-exemplo-1", "repo-exemplo-2"]},
+    {title: "Mercado · variação da semana", type: "bars", unit: "%", items: [["Índice A", -4.7], ["Ativo B", 2.6]], note: "Nota opcional sobre os números."},
+    {title: "Destaque", type: "card", item: {t: "🎧 Destaque", b: "Artigo, podcast ou CTA."}}
+  ]
+};
+/* /DATA */
+function el(tag, cls, text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function makeCard(item){
+  const c=el("div","card"+(item.wide?" wide":""));
+  c.append(el("b",null,item.t));
+  if(item.b)c.append(document.createTextNode(item.b));
+  if(item.list){const ul=el("ul");item.list.forEach(x=>ul.append(el("li",null,x)));c.append(ul);}
+  if(item.op)c.append(el("div","op",item.op));
+  return c;
+}
+function renderCards(s){const g=el("div","grid");s.items.forEach(i=>g.append(makeCard(i)));return g;}
+function renderList(s){const c=el("div","card"),ul=el("ul");s.items.forEach(x=>ul.append(el("li",null,x)));c.append(ul);return c;}
+function renderChips(s){const box=el("div","chips");s.items.forEach(x=>box.append(el("span","chip",x)));return box;}
+function formatValue(v,unit){return (v>0?"+":v<0?"−":"")+Math.abs(v).toLocaleString("pt-BR")+(unit||"");}
+function renderBars(s){
+  const c=el("div","card"),mk=el("div","mk"),max=Math.max(...s.items.map(i=>Math.abs(i[1])),1);
+  s.items.forEach(([label,v])=>{
+    const row=el("div","row"),axis=el("div","axis"),bar=el("div","b "+(v<0?"neg":"pos"));
+    bar.style.width=(Math.abs(v)/max*50)+"%";bar.style[v<0?"right":"left"]="50%";
+    axis.append(el("div","mid"),bar);row.append(el("span",null,label),axis,el("span","v",formatValue(v,s.unit)));mk.append(row);
+  });
+  c.append(mk);if(s.note)c.append(el("p","note",s.note));return c;
+}
+const RENDERERS={cards:renderCards,list:renderList,chips:renderChips,bars:renderBars,card:s=>makeCard(s.item)};
+function renderSection(s,i){
+  const sec=el("div"),h=el("h3"),dot=el("span","dot");
+  dot.style.background=`var(--chart-${(i%6)+1})`;h.append(dot,document.createTextNode(s.title));
+  sec.append(h,RENDERERS[s.type](s));
+  if(s.after)sec.append(Object.assign(renderCards({items:s.after}),{style:"margin-top:8px"}));
+  return sec;
+}
+function renderHeader(root){
+  const h=el("div","head");h.append(el("div","k",DATA.kicker),el("h2",null,DATA.title));
+  if(DATA.subtitle)h.append(el("p",null,DATA.subtitle));root.append(h);
+}
+const root=document.getElementById("root");
+renderHeader(root);DATA.sections.forEach((s,i)=>root.append(renderSection(s,i)));
+</script></body></html>
