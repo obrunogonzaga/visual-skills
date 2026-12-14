@@ -12,7 +12,7 @@ Gera um painel HTML do backlog do repositório atual e mostra no chat com `html_
 Rode na raiz do repo (usa `gh`; passe `owner/repo` como 2º argumento se não for o repo atual):
 
 ```bash
-~/.claude/skills/gh-backlog-visual/scripts/collect.sh <scratchpad>/backlog
+<pasta-da-skill>/scripts/collect.sh <scratchpad>/backlog
 ```
 
 Gera `milestones.json`, `open.json` (com 500 caracteres do corpo), `closed-recent.json`, `prs.json` e `stats.json` (totais). Se `gh` falhar por autenticação, diga isso e pare.
