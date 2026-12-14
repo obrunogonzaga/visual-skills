@@ -22,7 +22,7 @@ O template não muda entre usos: o visual fica consistente e o agente só gera d
 
 ## Requisitos
 
-- **Render de HTML no chat.** As skills chamam `html_preview` e `html_render`, ferramentas do [T3 Code](https://t3.codes). Em outro cliente, troque esse passo pelo equivalente (artifact, abrir o arquivo no navegador etc.).
+- **Render de HTML no chat.** As skills chamam `html_preview` e `html_render`, ferramentas do T3 Code. Em outro cliente, troque esse passo pelo equivalente (artifact, abrir o arquivo no navegador etc.).
 - **Variáveis de tema.** Os templates usam variáveis CSS do host (`--card`, `--border`, `--chart-1`, `--success`…), sem cores fixas, para seguir tema claro/escuro. Fora do T3 Code, defina essas variáveis num `:root`.
 - **Código:** [`gh`](https://cli.github.com) autenticado e `jq`.
 - **E-mail:** conector do Gmail do claude.ai (`mcp__claude_ai_Gmail__*`) autorizado.
