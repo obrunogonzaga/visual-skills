@@ -34,3 +34,5 @@ Nunca reporte de memória. Antes de montar, confira ao vivo o que for relevante:
 
 - Português, rótulos curtos, números reais.
 - Variáveis de tema do template; sem cores fixas nem fundo na página.
+
+- **Escape ao preencher `DATA`:** texto de terceiros (títulos, assuntos, nomes) vai como string JSON com todo `<` trocado por `\u003c` (e U+2028/U+2029 por `\u2028`/`\u2029`), para que um `</script>` no conteúdo não saia do script.
