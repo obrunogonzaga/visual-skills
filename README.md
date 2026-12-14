@@ -58,6 +58,14 @@ Status de PRs, backlog do GitHub e e-mail, cada um num painel HTML renderizado d
 
 > As imagens usam dados fictícios. Para gerar de novo: `preview/render.sh`.
 
+### 📸 Em uso real
+
+`status-visual` numa sessão de verdade: o agente revisa o PR, mostra o painel, recebe o "pode fazer o merge" e responde com um novo painel.
+
+<div align="center">
+<img src="docs/img/real-status.png" width="620" alt="Duas respostas reais do status-visual: revisão do PR e confirmação do merge">
+</div>
+
 ---
 
 ## ⚙️ Como funciona
