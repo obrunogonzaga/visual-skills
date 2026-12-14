@@ -30,7 +30,7 @@ O template não muda entre usos: o visual fica consistente e o agente só gera d
 ## Instalação
 
 ```bash
-git clone https://github.com/<owner>/claude-visual-skills
+git clone https://github.com/obrunogonzaga/claude-visual-skills
 cp -R claude-visual-skills/skills/* ~/.claude/skills/
 ```
 
